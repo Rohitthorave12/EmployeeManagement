@@ -1,0 +1,170 @@
+@model EmployeeManagement.Web.ViewModels.EmployeeCreateViewModel
+
+@{
+    ViewData["Title"] = "Employee Registration";
+}
+
+<h2>Employee Registration</h2>
+
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success" role="status">@successMessage</div>
+}
+
+<form id="employeeCreateForm"
+      asp-action="Create"
+      method="post"
+      enctype="multipart/form-data"
+      data-location-lookup-url="@Url.Action("GetLocationsByPincode", "Employee")">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="EmployeeName" class="form-label"></label>
+        <input asp-for="EmployeeName" class="form-control" />
+        <span asp-validation-for="EmployeeName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="DepartmentId" class="form-label">Department</label>
+        <select asp-for="DepartmentId"
+                asp-items="ViewBag.Departments"
+                class="form-select">
+            <option value="0">-- Select Department --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Pincode" class="form-label"></label>
+        <input asp-for="Pincode"
+               class="form-control"
+               inputmode="numeric"
+               maxlength="6"
+               autocomplete="postal-code" />
+        <span asp-validation-for="Pincode" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="LocationId" class="form-label">City / locality</label>
+        <select asp-for="LocationId"
+                asp-items="Model.Cities"
+                class="form-select"
+                required
+                disabled="@(Model.Cities.Count == 0 ? "disabled" : null)">
+            <option value="">-- Select a city / locality --</option>
+        </select>
+        <span asp-validation-for="LocationId" class="text-danger"></span>
+        <div id="locationLookupMessage" class="form-text" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="mb-3">
+        <label for="LocationState" class="form-label">State</label>
+        <input id="LocationState" class="form-control" value="@Model.State" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label for="LocationCountry" class="form-label">Country</label>
+        <input id="LocationCountry" class="form-control" value="@Model.Country" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Photo" class="form-label">Employee Photo</label>
+        <input asp-for="Photo"
+               type="file"
+               class="form-control photo-upload"
+               accept=".jpg,.jpeg,.png,image/jpeg,image/png" />
+        <span asp-validation-for="Photo" class="text-danger"></span>
+        <div id="photoPreview" class="mt-2" role="status" aria-live="polite"></div>
+    </div>
+
+    <h4>Previous Employment Details</h4>
+
+    <div id="experienceContainer">
+        <div class="experience-item border rounded p-3 mb-3">
+            <h5>Experience 1</h5>
+
+            <div class="mb-3">
+                <label>Company Name</label>
+                <input name="Experiences[0].CompanyName" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Designation</label>
+                <input name="Experiences[0].Designation" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>Job Description</label>
+                <textarea name="Experiences[0].JobDescription" class="form-control"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label>Start Date</label>
+                <input name="Experiences[0].StartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label>End Date</label>
+                <input name="Experiences[0].EndDate" type="date" class="form-control" />
+            </div>
+        </div>
+    </div>
+
+    <button type="button" class="btn btn-secondary" id="addExperience">
+        Add Another Experience
+    </button>
+
+    <button type="submit" class="btn btn-primary">Register Employee</button>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/location-lookup.js" asp-append-version="true"></script>
+    <script src="~/js/employee-photo-preview.js" asp-append-version="true"></script>
+
+    <script>
+        let experienceIndex = 1;
+
+        document.getElementById("addExperience")
+            .addEventListener("click", function () {
+                const container =
+                    document.getElementById("experienceContainer");
+
+                const html = `
+                    <div class="experience-item border rounded p-3 mb-3">
+                        <h5>Experience ${experienceIndex + 1}</h5>
+
+                        <input name="Experiences[${experienceIndex}].CompanyName"
+                               class="form-control mb-2"
+                               placeholder="Company Name" />
+
+                        <input name="Experiences[${experienceIndex}].Designation"
+                               class="form-control mb-2"
+                               placeholder="Designation" />
+
+                        <textarea name="Experiences[${experienceIndex}].JobDescription"
+                                  class="form-control mb-2"
+                                  placeholder="Job Description"></textarea>
+
+                        <input name="Experiences[${experienceIndex}].StartDate"
+                               type="date"
+                               class="form-control mb-2" />
+
+                        <input name="Experiences[${experienceIndex}].EndDate"
+                               type="date"
+                               class="form-control mb-2" />
+                    </div>
+                `;
+
+                container.insertAdjacentHTML("beforeend", html);
+                experienceIndex++;
+            });
+    </script>
+}

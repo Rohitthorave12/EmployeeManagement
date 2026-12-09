@@ -1,0 +1,43 @@
+@model EmployeeManagement.Web.ViewModels.EmployeeDetailsViewModel
+
+@{
+    ViewData["Title"] = "Delete Employee";
+}
+
+<h2>Delete Employee</h2>
+<div class="alert alert-warning" role="alert">
+    This permanently deletes the employee and associated experience records.
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.PhotoPath))
+        {
+            <img src="@Url.Action("Photo", "Employee", new { id = Model.EmployeeId })"
+                 alt="Photo of @Model.EmployeeName"
+                 class="float-end rounded"
+                 width="100"
+                 height="100"
+                 style="object-fit: cover;" />
+        }
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Employee ID</dt>
+            <dd class="col-sm-9">@Model.EmployeeId</dd>
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.EmployeeName</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Department</dt>
+            <dd class="col-sm-9">@Model.DepartmentName</dd>
+            <dt class="col-sm-3">Location</dt>
+            <dd class="col-sm-9">@Model.City, @Model.State, @Model.Country (@Model.Pincode)</dd>
+            <dt class="col-sm-3">Experience records</dt>
+            <dd class="col-sm-9">@Model.Experiences.Count</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="DeleteConfirmed" asp-route-id="@Model.EmployeeId" method="post">
+    <button type="submit" class="btn btn-danger">Confirm Delete</button>
+    <a asp-action="Details" asp-route-id="@Model.EmployeeId" class="btn btn-outline-secondary">Cancel</a>
+</form>

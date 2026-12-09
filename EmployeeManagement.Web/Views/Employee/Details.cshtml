@@ -1,0 +1,81 @@
+@model EmployeeManagement.Web.ViewModels.EmployeeDetailsViewModel
+
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Employee Details</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.EmployeeId" class="btn btn-warning">Edit</a>
+        <a asp-action="Delete" asp-route-id="@Model.EmployeeId" class="btn btn-danger">Delete</a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        @if (!string.IsNullOrEmpty(Model.PhotoPath))
+        {
+            <img src="@Url.Action("Photo", "Employee", new { id = Model.EmployeeId })"
+                 alt="Photo of @Model.EmployeeName"
+                 class="float-end rounded"
+                 width="120"
+                 height="120"
+                 style="object-fit: cover;" />
+        }
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Employee ID</dt>
+            <dd class="col-sm-9">@Model.EmployeeId</dd>
+            <dt class="col-sm-3">Name</dt>
+            <dd class="col-sm-9">@Model.EmployeeName</dd>
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+            <dt class="col-sm-3">Department</dt>
+            <dd class="col-sm-9">@Model.DepartmentName</dd>
+            <dt class="col-sm-3">Pincode</dt>
+            <dd class="col-sm-9">@Model.Pincode</dd>
+            <dt class="col-sm-3">City / locality</dt>
+            <dd class="col-sm-9">@Model.City</dd>
+            <dt class="col-sm-3">State</dt>
+            <dd class="col-sm-9">@Model.State</dd>
+            <dt class="col-sm-3">Country</dt>
+            <dd class="col-sm-9">@Model.Country</dd>
+        </dl>
+    </div>
+</div>
+
+<h3>Previous Employment</h3>
+@if (Model.Experiences.Count == 0)
+{
+    <p class="text-muted">No previous employment records.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Designation</th>
+                    <th>Job Description</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var experience in Model.Experiences)
+                {
+                    <tr>
+                        <td>@experience.CompanyName</td>
+                        <td>@experience.Designation</td>
+                        <td>@experience.JobDescription</td>
+                        <td>@experience.StartDate?.ToString("d")</td>
+                        <td>@(experience.EndDate?.ToString("d") ?? "Present")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Back to employees</a>

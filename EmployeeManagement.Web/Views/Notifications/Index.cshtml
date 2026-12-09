@@ -1,0 +1,51 @@
+@model EmployeeManagement.Web.ViewModels.NotificationIndexViewModel
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<h2>Notifications</h2>
+<p>@Model.UnreadCount unread notification(s)</p>
+
+@if (Model.Notifications.Count == 0)
+{
+    <div class="alert alert-info">No notifications yet.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var notification in Model.Notifications)
+        {
+            <div class="list-group-item @(notification.IsRead ? "" : "list-group-item-light")">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <h5 class="mb-1">@notification.EventType</h5>
+                        <p class="mb-1">@notification.Message</p>
+                        <small class="text-muted">
+                            @notification.CreatedAtUtc.ToLocalTime().ToString("g")
+                            @if (notification.EmployeeId.HasValue)
+                            {
+                                <span> · Employee #@notification.EmployeeId</span>
+                            }
+                            @if (!string.IsNullOrEmpty(notification.RecipientEmail))
+                            {
+                                <span> · Email: @notification.EmailStatus</span>
+                            }
+                        </small>
+                    </div>
+                    @if (!notification.IsRead)
+                    {
+                        <form asp-action="MarkRead" method="post">
+                            <input type="hidden" name="id" value="@notification.NotificationId" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Mark read</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-secondary">Read</span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,16 @@
+[Bb]in/
+[Oo]bj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ASP.NET Core / Visual Studio
+appsettings.*.json
+!appsettings.json
+**/node_modules/
+*.db
+*.db-shm
+*.db-wal
